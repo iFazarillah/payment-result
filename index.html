@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payment Result</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            margin: 0;
+            padding: 40px 20px;
+            color: #333;
+        }
+        .card {
+            max-width: 650px;
+            margin: auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            letter-spacing: 0.5px;
+        }
+        .row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .key {
+            font-weight: 600;
+            color: #555;
+        }
+        .value {
+            font-weight: 500;
+            color: #111;
+        }
+        .success {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #2e7d32;
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .failed {
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600;
+            color: #c62828;
+            background: #ffebee;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Payment Result</h2>
+        <div id="status"></div>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const fields = [
+            "resultCd", "resultMsg", "authNo", "tXid", "referenceNo", "transDt", "transTm", "amount",
+            "recurringToken", "preauthToken", "cardNo", "acquBankCd", "issuBankCd", "acquBankNm",
+            "issuBankNm", "description"
+        ];
+
+        const params = new URLSearchParams(window.location.search);
+        const resultDiv = document.getElementById("result");
+        const statusDiv = document.getElementById("status");
+
+        const resultCd = params.get("resultCd");
+        if (resultCd) {
+            if (resultCd === "0000") {
+                statusDiv.innerHTML = '<div class="success">Payment Successful</div>';
+            } else {
+                statusDiv.innerHTML = '<div class="failed">Payment Failed</div>';
+            }
+        }
+
+        fields.forEach(key => {
+            const value = params.get(key);
+            if (value !== null && value !== "") {
+                const row = document.createElement("div");
+                row.className = "row";
+                row.innerHTML = `<span class="key">${key}</span><span class="value">${value}</span>`;
+                resultDiv.appendChild(row);
+            }
+        });
+    </script>
+</body>
+</html>
