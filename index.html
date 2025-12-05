@@ -1,107 +1,650 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Payment Result</title>
+    <title>Payment Result | Transaction Details</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <style>
-        body {
-            font-family: "Segoe UI", Arial, sans-serif;
-            background: linear-gradient(135deg, #4facfe, #00f2fe);
-            margin: 0;
-            padding: 40px 20px;
-            color: #333;
+      :root {
+        --success: #10b981;
+        --success-light: #d1fae5;
+        --success-dark: #059669;
+        --error: #ef4444;
+        --error-light: #fee2e2;
+        --error-dark: #dc2626;
+        --warning: #f59e0b;
+        --warning-light: #fef3c7;
+        --info: #3b82f6;
+        --info-light: #dbeafe;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-700: #374151;
+        --gray-900: #111827;
+        --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        --radius: 12px;
+        --radius-lg: 16px;
+        --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1),
+          0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.15),
+          0 10px 20px -5px rgba(0, 0, 0, 0.08);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+        min-height: 100vh;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--gray-900);
+        line-height: 1.6;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 750px;
+        margin: 0 auto;
+      }
+
+      /* Header */
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .header h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 8px;
+      }
+
+      .header p {
+        color: var(--gray-700);
+        font-size: 1.1rem;
+        font-weight: 400;
+      }
+
+      /* Main Card */
+      .card {
+        background: white;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        overflow: hidden;
+        margin-bottom: 30px;
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      @keyframes fadeInUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
         }
+      }
+
+      /* Status Banner */
+      .status-banner {
+        padding: 25px 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border-bottom: 1px solid var(--gray-200);
+      }
+
+      .status-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+
+      .success-bg {
+        background: var(--success-light);
+        color: var(--success-dark);
+      }
+
+      .error-bg {
+        background: var(--error-light);
+        color: var(--error-dark);
+      }
+
+      .warning-bg {
+        background: var(--warning-light);
+        color: var(--warning);
+      }
+
+      .status-content h2 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+
+      .status-content p {
+        color: var(--gray-700);
+        font-size: 0.95rem;
+      }
+
+      /* Transaction Details */
+      .section-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--gray-900);
+        padding: 20px 30px 15px;
+        border-bottom: 1px solid var(--gray-200);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .section-title i {
+        color: var(--info);
+      }
+
+      /* Detail Rows */
+      .details-grid {
+        padding: 10px 30px 20px;
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--gray-100);
+      }
+
+      .detail-row:last-child {
+        border-bottom: none;
+      }
+
+      .key {
+        font-weight: 500;
+        color: var(--gray-700);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .key i {
+        color: var(--info);
+        width: 20px;
+        text-align: center;
+        font-size: 0.9rem;
+      }
+
+      .value {
+        font-weight: 600;
+        color: var(--gray-900);
+        text-align: right;
+        max-width: 60%;
+        word-break: break-word;
+      }
+
+      /* Special value styling */
+      .value.success {
+        color: var(--success-dark);
+      }
+
+      .value.error {
+        color: var(--error-dark);
+      }
+
+      .value.warning {
+        color: var(--warning);
+      }
+
+      .value.code {
+        font-family: "Monaco", "Courier New", monospace;
+        font-size: 0.9rem;
+        background: var(--gray-100);
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+
+      /* Action Buttons */
+      .actions {
+        display: flex;
+        gap: 15px;
+        padding: 30px;
+        background: var(--gray-50);
+        border-top: 1px solid var(--gray-200);
+      }
+
+      .btn {
+        flex: 1;
+        padding: 14px 20px;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .btn-primary {
+        background: var(--primary-gradient);
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.35);
+      }
+
+      .btn-secondary {
+        background: white;
+        color: var(--gray-700);
+        border: 1px solid var(--gray-300);
+      }
+
+      .btn-secondary:hover {
+        background: var(--gray-50);
+        border-color: var(--gray-400);
+      }
+
+      /* Timestamp */
+      .timestamp {
+        text-align: center;
+        color: var(--gray-700);
+        font-size: 0.9rem;
+        padding: 15px;
+        background: var(--gray-50);
+        border-radius: 8px;
+        margin-top: 20px;
+      }
+
+      /* Empty State */
+      .empty-state {
+        text-align: center;
+        padding: 50px 30px;
+        color: var(--gray-700);
+      }
+
+      .empty-state i {
+        font-size: 3rem;
+        color: var(--gray-300);
+        margin-bottom: 15px;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
         .card {
-            max-width: 650px;
-            margin: auto;
-            background: #fff;
-            border-radius: 16px;
-            padding: 30px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-            animation: fadeIn 0.5s ease;
+          margin: 10px;
         }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+
+        .header h1 {
+          font-size: 1.75rem;
         }
-        h2 {
-            text-align: center;
-            margin-bottom: 25px;
-            letter-spacing: 0.5px;
+
+        .status-banner {
+          flex-direction: column;
+          text-align: center;
+          padding: 20px;
         }
-        .row {
-            display: flex;
-            justify-content: space-between;
-            padding: 12px 0;
-            border-bottom: 1px solid #eee;
+
+        .details-grid {
+          padding: 10px 20px 20px;
         }
-        .key {
-            font-weight: 600;
-            color: #555;
+
+        .detail-row {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 5px;
+          padding: 15px 0;
         }
+
         .value {
-            font-weight: 500;
-            color: #111;
+          text-align: left;
+          max-width: 100%;
         }
-        .success {
-            text-align: center;
-            font-size: 15px;
-            font-weight: 600;
-            color: #2e7d32;
-            background: #e8f5e9;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+
+        .actions {
+          flex-direction: column;
+          padding: 20px;
         }
-        .failed {
-            text-align: center;
-            font-size: 15px;
-            font-weight: 600;
-            color: #c62828;
-            background: #ffebee;
-            padding: 10px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+      }
+
+      @media (min-width: 769px) {
+        .details-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 20px;
         }
+
+        .detail-row {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 5px;
+          border-bottom: none;
+          padding: 0;
+        }
+
+        .value {
+          text-align: left;
+          max-width: 100%;
+        }
+      }
     </style>
-</head>
-<body>
-    <div class="card">
-        <h2>Payment Result</h2>
-        <div id="status"></div>
-        <div id="result"></div>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Payment Result</h1>
+        <p>Transaction details and status</p>
+      </div>
+
+      <div class="card" id="resultCard">
+        <!-- Status banner will be inserted here -->
+        <div id="statusBanner" class="status-banner"></div>
+
+        <!-- Transaction Details -->
+        <div class="section-title">
+          <i class="fas fa-receipt"></i>
+          Transaction Details
+        </div>
+        <div class="details-grid" id="transactionDetails">
+          <!-- Details will be inserted here -->
+        </div>
+
+        <!-- Payment Information -->
+        <div class="section-title">
+          <i class="fas fa-credit-card"></i>
+          Payment Information
+        </div>
+        <div class="details-grid" id="paymentDetails">
+          <!-- Payment details will be inserted here -->
+        </div>
+
+        <!-- Bank Details -->
+        <div class="section-title">
+          <i class="fas fa-university"></i>
+          Bank Information
+        </div>
+        <div class="details-grid" id="bankDetails">
+          <!-- Bank details will be inserted here -->
+        </div>
+
+        <!-- Actions -->
+        <div class="actions">
+          <button class="btn btn-primary" id="printBtn">
+            <i class="fas fa-print"></i>
+            Print Receipt
+          </button>
+          <button class="btn btn-secondary" id="newPaymentBtn">
+            <i class="fas fa-plus-circle"></i>
+            New Payment
+          </button>
+        </div>
+      </div>
+
+      <div class="timestamp" id="timestamp"></div>
     </div>
 
     <script>
-        const fields = [
-            "resultCd", "resultMsg", "authNo", "tXid", "referenceNo", "transDt", "transTm", "amount",
-            "recurringToken", "preauthToken", "cardNo", "acquBankCd", "issuBankCd", "acquBankNm",
-            "issuBankNm", "description"
-        ];
+      // Field mapping with icons and categorization
+      const fieldConfig = {
+        // Transaction Details
+        transaction: [
+          { key: "tXid", label: "Transaction ID", icon: "fa-fingerprint" },
+          { key: "referenceNo", label: "Reference No", icon: "fa-hashtag" },
+          { key: "transDt", label: "Transaction Date", icon: "fa-calendar" },
+          { key: "transTm", label: "Transaction Time", icon: "fa-clock" },
+          {
+            key: "amount",
+            label: "Amount",
+            icon: "fa-money-bill-wave",
+            format: "currency",
+          },
+          { key: "description", label: "Description", icon: "fa-file-alt" },
+        ],
 
-        const params = new URLSearchParams(window.location.search);
-        const resultDiv = document.getElementById("result");
-        const statusDiv = document.getElementById("status");
+        // Payment Information
+        payment: [
+          {
+            key: "resultCd",
+            label: "Result Code",
+            icon: "fa-code",
+            type: "code",
+          },
+          {
+            key: "resultMsg",
+            label: "Result Message",
+            icon: "fa-comment-dots",
+          },
+          { key: "authNo", label: "Authorization No", icon: "fa-key" },
+          { key: "recurringToken", label: "Recurring Token", icon: "fa-redo" },
+          { key: "preauthToken", label: "Preauth Token", icon: "fa-lock" },
+          {
+            key: "cardNo",
+            label: "Card Number",
+            icon: "fa-credit-card",
+            format: "maskCard",
+          },
+        ],
 
-        const resultCd = params.get("resultCd");
-        if (resultCd) {
-            if (resultCd === "0000") {
-                statusDiv.innerHTML = '<div class="success">Payment Successful</div>';
-            } else {
-                statusDiv.innerHTML = '<div class="failed">Payment Failed</div>';
-            }
+        // Bank Information
+        bank: [
+          { key: "acquBankCd", label: "Acquirer Bank Code", icon: "fa-bank" },
+          { key: "issuBankCd", label: "Issuer Bank Code", icon: "fa-building" },
+          {
+            key: "acquBankNm",
+            label: "Acquirer Bank Name",
+            icon: "fa-landmark",
+          },
+          {
+            key: "issuBankNm",
+            label: "Issuer Bank Name",
+            icon: "fa-university",
+          },
+        ],
+      };
+
+      // Get URL parameters
+      const params = new URLSearchParams(window.location.search);
+
+      // Helper function to format values
+      function formatValue(key, value) {
+        if (!value) return value;
+
+        // Currency format
+        if (key === "amount") {
+          return `IDR ${parseInt(value).toLocaleString("id-ID")}`;
         }
 
-        fields.forEach(key => {
-            const value = params.get(key);
-            if (value !== null && value !== "") {
-                const row = document.createElement("div");
-                row.className = "row";
-                row.innerHTML = `<span class="key">${key}</span><span class="value">${value}</span>`;
-                resultDiv.appendChild(row);
-            }
+        // Mask card number (show only last 4 digits)
+        if (key === "cardNo") {
+          if (value.length > 4) {
+            return `•••• •••• •••• ${value.slice(-4)}`;
+          }
+          return value;
+        }
+
+        // Date format (if it's YYYYMMDD)
+        if (key === "transDt" && value.length === 8) {
+          return `${value.slice(6, 8)}/${value.slice(4, 6)}/${value.slice(
+            0,
+            4
+          )}`;
+        }
+
+        // Time format (if it's HHMMSS)
+        if (key === "transTm" && value.length === 6) {
+          return `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(
+            4,
+            6
+          )}`;
+        }
+
+        return value;
+      }
+
+      // Create status banner based on result code
+      function createStatusBanner(resultCd, resultMsg) {
+        const banner = document.getElementById("statusBanner");
+
+        let icon, title, message, bgClass;
+
+        if (resultCd === "0000") {
+          icon = "fas fa-check-circle";
+          title = "Payment Successful!";
+          message =
+            resultMsg || "Your transaction has been completed successfully.";
+          bgClass = "success-bg";
+        } else if (resultCd && resultCd !== "0000") {
+          icon = "fas fa-times-circle";
+          title = "Payment Failed";
+          message = resultMsg || "There was an issue processing your payment.";
+          bgClass = "error-bg";
+        } else {
+          icon = "fas fa-exclamation-circle";
+          title = "No Transaction Data";
+          message = "No payment result data was found in the URL parameters.";
+          bgClass = "warning-bg";
+        }
+
+        banner.innerHTML = `
+                <div class="status-icon ${bgClass}">
+                    <i class="${icon}"></i>
+                </div>
+                <div class="status-content">
+                    <h2>${title}</h2>
+                    <p>${message}</p>
+                </div>
+            `;
+      }
+
+      // Create detail row
+      function createDetailRow(config, value) {
+        if (!value && value !== "0") return "";
+
+        const formattedValue = formatValue(config.key, value);
+        let valueClass = "";
+
+        // Add special styling for certain fields
+        if (config.key === "resultCd") {
+          valueClass = value === "0000" ? "success" : "error";
+        }
+
+        if (config.type === "code") {
+          valueClass += " code";
+        }
+
+        return `
+                <div class="detail-row">
+                    <div class="key">
+                        <i class="fas ${config.icon}"></i>
+                        <span>${config.label}</span>
+                    </div>
+                    <div class="value ${valueClass}">${formattedValue}</div>
+                </div>
+            `;
+      }
+
+      // Populate details section
+      function populateSection(sectionId, configArray) {
+        const section = document.getElementById(sectionId);
+        let html = "";
+
+        configArray.forEach((config) => {
+          const value = params.get(config.key);
+          if (value) {
+            html += createDetailRow(config, value);
+          }
         });
+
+        section.innerHTML =
+          html ||
+          '<div class="empty-state"><i class="fas fa-inbox"></i><p>No data available</p></div>';
+      }
+
+      // Set current timestamp
+      function setTimestamp() {
+        const now = new Date();
+        const options = {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          timeZoneName: "short",
+        };
+        document.getElementById(
+          "timestamp"
+        ).textContent = `Generated on ${now.toLocaleDateString(
+          "en-US",
+          options
+        )}`;
+      }
+
+      // Initialize page
+      function init() {
+        const resultCd = params.get("resultCd");
+        const resultMsg = params.get("resultMsg");
+
+        // Create status banner
+        createStatusBanner(resultCd, resultMsg);
+
+        // Populate all sections
+        populateSection("transactionDetails", fieldConfig.transaction);
+        populateSection("paymentDetails", fieldConfig.payment);
+        populateSection("bankDetails", fieldConfig.bank);
+
+        // Set timestamp
+        setTimestamp();
+
+        // Add button event listeners
+        document.getElementById("printBtn").addEventListener("click", () => {
+          window.print();
+        });
+
+        document
+          .getElementById("newPaymentBtn")
+          .addEventListener("click", () => {
+            window.location.href = "/";
+          });
+
+        // Trigger animation
+        document.getElementById("resultCard").style.animationDelay = "0.1s";
+      }
+
+      // Run initialization when page loads
+      document.addEventListener("DOMContentLoaded", init);
     </script>
-</body>
+  </body>
 </html>
